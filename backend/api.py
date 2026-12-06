@@ -61,6 +61,12 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(200,{"data":rows})
                 if path=="/api/v1/search": return self.search(db,q)
                 if path=="/api/v1/collaborations": return self.send_json(200,collaboration(db,q))
+                if path=="/api/v1/topic-treemap":
+                    rows = db.execute("""SELECT t.id, t.name label, count(DISTINCT pt.publication_id) publication_count
+                        FROM topics t JOIN publication_topics pt ON pt.topic_id=t.id
+                        WHERE pt.match_status='confirmed' GROUP BY t.id, t.name
+                        ORDER BY publication_count DESC, t.name, t.id""")
+                    return self.send_json(200, {"items": [json_row(row) for row in rows]})
                 if path=="/api/v1/records": return self.send_json(200,list_records(db,q))
                 parts=path.split("/")
                 if len(parts)==4 and parts[:3]==["","api","v1"] and parts[3]=="graph": return self.graph(db,q)

@@ -1,5 +1,8 @@
 """Read-only, evidence-backed KMUTT collaboration drill-down."""
 import re
+from functools import lru_cache
+import json
+from pathlib import Path
 try:
     from .geography import collaboration_continent, CONTINENTS
 except ImportError:
@@ -8,6 +11,19 @@ except ImportError:
 ROOT_ID = "I60837268"
 INSTITUTION_TYPES = ('education', 'company', 'government', 'nonprofit', 'facility',
                      'healthcare', 'archive', 'funder', 'other', 'unknown')
+
+
+@lru_cache(maxsize=1)
+def institution_locations():
+    path = Path(__file__).with_name("institution_locations.json")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def institution_location(ror, country):
+    if not isinstance(ror, str):
+        return None
+    entry = institution_locations().get(ror.rstrip("/").rsplit("/", 1)[-1].lower(), {})
+    return entry.get(country)
 
 
 def collaboration(db, q):
@@ -34,6 +50,7 @@ def collaboration(db, q):
     if country and not re.fullmatch(r"[A-Z]{2}", country):
         raise ValueError("country must be a two-letter country code (ZZ for unknown)")
     institution = integer("institution", None) if value("institution") else None
+    map_points = value("map_points") == "1"
     group_by = value("group_by", "none")
     organization = value("institution_type")
     if group_by not in ("none", "type"):
@@ -96,22 +113,54 @@ def collaboration(db, q):
         info = db.execute("SELECT id,name,raw_json FROM institutions WHERE id=?", (institution,)).fetchone()
         if not info:
             raise LookupError("Institution not found")
-        scope["institution"] = {"id": str(info["id"]), "label": info["name"]}
+        metadata = json.loads(info["raw_json"] or "{}")
+        scope["institution"] = {"id": str(info["id"]), "label": info["name"],
+                                "location": institution_location(metadata.get("ror"), country)}
         filters.append("id=?")
         scoped_args.append(institution)
     scoped = cte + ", scoped AS (SELECT * FROM geographic" + (" WHERE " + " AND ".join(filters) if filters else "") + ") "
+    analytics = value("analytics")
+    if analytics in ("timeline", "heatmap", "works"):
+        if analytics == "works":
+            undated = " AND p.publication_year IS NULL" if value("undated") == "1" else ""
+            rows = db.execute(scoped + """SELECT CAST(p.id AS TEXT) id,p.title label,p.publication_year year
+                FROM publications p WHERE p.id IN (SELECT publication_id FROM scoped)""" + undated +
+                " ORDER BY p.publication_year DESC,p.id", scoped_args)
+        else:
+            axis = ("s.id,s.name label,s.country" if country else "s.country id,s.country label,s.country")
+            if analytics == "timeline":
+                axis = "'total' id,'Joint publications' label,NULL country"
+            rows = db.execute(scoped + f"""SELECT {axis},p.publication_year year,
+                count(DISTINCT s.publication_id) publication_count
+                FROM scoped s JOIN publications p ON p.id=s.publication_id
+                GROUP BY 1,2,3,4 ORDER BY year,id""", scoped_args)
+        return {"items": [dict(row) for row in rows]}
+    if value("heatmap") == "1":
+        rows = db.execute(scoped + """, dated AS (
+            SELECT s.id,s.name,s.country,p.id publication_id,p.publication_year year
+            FROM scoped s JOIN publications p ON p.id=s.publication_id
+            WHERE p.publication_year IS NOT NULL
+        ), years AS (SELECT DISTINCT year FROM dated ORDER BY year DESC LIMIT 10),
+        top_institutions AS (
+            SELECT id FROM dated WHERE year IN (SELECT year FROM years)
+            GROUP BY id ORDER BY count(DISTINCT publication_id) DESC,id LIMIT 20
+        )
+        SELECT cast(d.id AS TEXT) id,d.name label,d.country,d.year,count(DISTINCT d.publication_id) publication_count
+        FROM dated d JOIN years y ON y.year=d.year JOIN top_institutions t ON t.id=d.id
+        GROUP BY d.id,d.name,d.country,d.year ORDER BY d.year,d.id""", scoped_args)
+        return {"items": [dict(row) for row in rows]}
     summary = dict(db.execute(scoped + """SELECT count(DISTINCT publication_id) publications,
         count(DISTINCT id) institutions,count(DISTINCT country) countries FROM scoped""", scoped_args).fetchone())
     root_count = db.execute(cte + "SELECT count(DISTINCT publication_id) FROM root", args).fetchone()[0]
     unknown = db.execute(cte + "SELECT count(DISTINCT id) FROM partners WHERE country='ZZ'", args).fetchone()[0]
-    if not institution and not country and not continent and overview == 'continents':
+    if not map_points and not institution and not country and not continent and overview == 'continents':
         level = "continents"
         query = """SELECT continent id,CASE WHEN continent='TH' THEN 'country' ELSE 'continent' END type,
             continent label,count(DISTINCT publication_id) publication_count,
             count(DISTINCT id) institution_count,count(DISTINCT country) country_count
             FROM scoped GROUP BY continent"""
         order = "CASE WHEN id='TH' THEN 0 ELSE 1 END,publication_count DESC,id"
-    elif not institution and not country:
+    elif not map_points and not institution and not country:
         level = "countries"
         query = """SELECT country id,'country' type,country label,
             count(DISTINCT publication_id) publication_count,count(DISTINCT id) institution_count
@@ -126,8 +175,9 @@ def collaboration(db, q):
     elif not institution:
         level = "institutions"
         query = """SELECT cast(id AS TEXT) id,'institution' type,name label,
-            organization_type institution_type,
-            count(DISTINCT publication_id) publication_count FROM scoped GROUP BY id,name,organization_type"""
+            organization_type institution_type,country,
+            (SELECT json_extract(raw_json,'$.ror') FROM institutions WHERE institutions.id=scoped.id) ror,
+            count(DISTINCT publication_id) publication_count FROM scoped GROUP BY id,name,organization_type,country"""
         order = "publication_count DESC,label,id"
     elif mode == "publications":
         level = "publications"
@@ -157,6 +207,9 @@ def collaboration(db, q):
         sql += " LIMIT ? OFFSET ?"
         item_args += [limit, (page-1)*limit]
     items = [dict(r) for r in db.execute(sql, item_args)]
+    if level == "institutions":
+        for item in items:
+            item["location"] = institution_location(item.pop("ror"), item["country"])
     return {"level": level, "root": {"id": ROOT_ID, "label": "KMUTT"}, "scope": scope,
             "items": items, "summary": summary,
             "meta": {"page": 1 if all_items == "1" else page,

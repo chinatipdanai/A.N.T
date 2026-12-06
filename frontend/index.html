@@ -1,38 +1,88 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>A.N.T. — Academic Network &amp; Talent Map</title>
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=26">
 </head>
 <body>
-  <main aria-label="เครือข่ายวิชาการ A.N.T.">
-    <svg id="graph" role="group" aria-label="กราฟเครือข่าย ลาก node เพื่อย้าย ลากพื้นหลังเพื่อเลื่อน และเลื่อนล้อเมาส์เพื่อซูม"><g id="viewport"><g id="edges"></g><g id="label-leaders" aria-hidden="true"></g><g id="nodes"></g><g id="node-labels" aria-hidden="true"></g></g></svg>
+  <main aria-label="Academic Network A.N.T.">
+    <svg id="graph" role="group" aria-label="Network graph. Drag nodes to move them, drag the background to pan, and scroll to zoom"><g id="viewport"><g id="edges"></g><g id="label-leaders" aria-hidden="true"></g><g id="nodes"></g><g id="node-labels" aria-hidden="true"></g></g></svg>
+    <section id="world-map" aria-label="Global collaboration map" hidden>
+      <div class="map-canvas">
+        <svg id="map-geography" viewBox="0 0 1000 500" role="group" tabindex="0" aria-label="Map. Scroll to zoom, or pan by dragging or using the arrow keys">
+          <g id="map-countries"></g><g id="map-markers"></g>
+        </svg>
+        <canvas id="globe-canvas" tabindex="0" role="img" aria-label="Interactive globe. Drag or use the arrow keys to rotate. Scroll to zoom. Use the adjacent list to select a country or institution." hidden></canvas>
+        <fieldset id="globe-layers" hidden>
+          <legend>Globe layers</legend>
+          <label><input id="globe-bars" type="checkbox" checked><span class="globe-key bars-key"></span>Institution volume</label>
+          <label><input id="globe-arcs" type="checkbox" checked><span class="globe-key arcs-key"></span>KMUTT connections</label>
+          <small id="globe-layer-status" role="status"></small>
+        </fieldset>
+        <div class="map-tools" role="group" aria-label="Map controls">
+          <button id="map-zoom-in" aria-label="Zoom in">+</button>
+          <button id="map-zoom-out" aria-label="Zoom out">−</button>
+          <button id="map-reset">Fit world map</button>
+          <button id="map-back-world" hidden>Back to world map</button>
+          <button id="map-toggle-records" aria-controls="map-records" aria-expanded="true">Hide list</button>
+        </div>
+      </div>
+      <section id="map-records" class="map-records" aria-labelledby="map-list-title">
+        <h2 id="map-list-title"></h2>
+        <button type="button" id="map-show-all" hidden>Show all institutions</button>
+        <div id="map-list"></div>
+      </section>
+    </section>
+    <section id="analytics" aria-labelledby="analytics-title" hidden>
+      <h1 id="analytics-title"></h1>
+      <p id="analytics-note"></p>
+      <div id="analytics-content"></div>
+      <section id="analytics-works" aria-labelledby="analytics-works-title" hidden>
+        <h2 id="analytics-works-title" tabindex="-1"></h2>
+        <div id="analytics-works-list"></div>
+      </section>
+    </section>
   </main>
   <header id="navigation">
-    <button id="reveal" aria-label="เปิดเมนูด้านบน" aria-expanded="false"><span> A.N.T. · เมนู ↓ </span></button>
+    <button id="reveal" aria-label="Open top menu" aria-expanded="false"><span> A.N.T. · Menu ↓ </span></button>
     <div class="nav-content" inert>
-      <div class="nav-row"><strong class="brand">A.N.T.</strong><span class="tag">Academic Network &amp; Talent Map · KMUTT</span><a href="index.html" class="active" aria-current="page">สำรวจเครือข่าย</a><a href="people.html">บุคคล</a><a href="academic.html">ผลงานวิชาการ</a><a href="roles.html">อาชีพ</a><button id="help">วิธีใช้งาน</button></div>
-      <div class="nav-row controls"><input id="search" type="search" maxlength="200" aria-label="ค้นหาในฐานข้อมูล" placeholder="ค้นหาชื่อ บุคคล หัวข้อ หรือสิ่งพิมพ์…"><label>ประเภท <select id="kind"><option value="all">ทั้งหมด</option><option value="author">บุคคล</option><option value="topic">หัวข้อวิจัย</option><option value="publication">สิ่งพิมพ์</option></select></label><button id="fit">จัดกราฟเข้าจอ</button><button id="pause" aria-pressed="false">หยุดการเคลื่อนไหว</button><output id="count" aria-live="polite"></output></div>
-      <section id="search-results" aria-label="ผลการค้นหา" hidden><p id="search-status" role="status"></p><div id="search-items"></div><button id="search-more" hidden>โหลดเพิ่มเติม</button></section>
+      <div class="nav-row"><strong class="brand">A.N.T.</strong><span class="tag">Academic Network &amp; Talent Map · KMUTT</span><a href="index.html" class="active" aria-current="page">Network Explorer</a><a href="people.html">People</a><a href="academic.html">Academic Works</a><a href="roles.html">Careers</a><button id="help">Help</button></div>
+      <div class="nav-row controls"><input id="search" type="search" maxlength="200" aria-label="Search the database" placeholder="Search people, topics, or publications…"><label>Type <select id="kind"><option value="all">All</option><option value="author">People</option><option value="topic">Research topics</option><option value="publication">Publications</option></select></label><button id="fit">Fit graph to view</button><button id="pause" aria-pressed="false">Pause motion</button><output id="count" aria-live="polite"></output></div>
+      <section id="search-results" aria-label="Search results" hidden><p id="search-status" role="status"></p><div id="search-items"></div><button id="search-more" hidden>Load more</button></section>
     </div>
   </header>
-  <section id="explorer-bar" aria-label="ระดับการสำรวจ">
-    <nav id="breadcrumbs" aria-label="เส้นทางการสำรวจ"></nav>
+  <section id="explorer-bar" aria-label="Exploration scope">
+    <div id="explorer-layout" role="group" aria-label="Explorer views">
+      <button type="button" data-layout="graph" aria-pressed="true">Force-directed Graph</button>
+      <button type="button" data-layout="map" aria-pressed="false">Interactive World Map</button>
+      <button type="button" data-layout="globe" aria-pressed="false">Interactive 3D Globe</button>
+      <button type="button" data-layout="treemap" aria-pressed="false">Research Topic Treemap</button>
+      <button type="button" data-layout="heatmap" aria-pressed="false">Collaboration Heatmap</button>
+      <button type="button" data-layout="timeline" aria-pressed="false">Collaboration Timeline</button>
+      <button type="button" data-layout="ranking" aria-pressed="false">Partner Ranking</button>
+    </div>
+    <div class="explorer-scope">
+    <nav id="breadcrumbs" aria-label="Explorer breadcrumbs"></nav>
     <p id="scope-summary" role="status"></p>
-    <div id="overview-mode" hidden role="group" aria-label="การจัดกลุ่มภาพรวม"><button data-overview="continents">ตามทวีป</button><button data-overview="countries">ตามประเทศ</button></div>
-    <div id="country-grouping" hidden role="group" aria-label="การจัดกลุ่มในประเทศ"><button data-country-grouping="none">แสดงทั้งหมด</button><button data-country-grouping="type">แยกตามประเภทองค์กร</button></div>
-    <div id="institution-views" hidden role="group" aria-label="ข้อมูลของสถาบัน"><button data-institution-view="publications">สิ่งพิมพ์ร่วม</button><button data-institution-view="authors">บุคคลที่ยืนยันสังกัด</button></div>
+    <div id="overview-mode" hidden role="group" aria-label="Overview grouping"><button data-overview="continents">By continent</button><button data-overview="countries">By country</button></div>
+    <div id="country-grouping" hidden role="group" aria-label="Country grouping"><button data-country-grouping="none">Show all</button><button data-country-grouping="type">Group by organization type</button></div>
+    <div id="institution-views" hidden role="group" aria-label="Institution data"><button data-institution-view="publications">Joint publications</button><button data-institution-view="authors">Authors with verified affiliations</button></div>
+    </div>
   </section>
   <div id="tooltip" role="tooltip" hidden></div>
-  <aside id="panel" aria-label="รายละเอียด node" aria-hidden="true" inert>
-    <div class="panel-top"><span>NODE DETAILS</span><button id="close-panel" aria-label="ปิดรายละเอียด">ปิด ×</button></div>
+  <aside id="panel" aria-label="Node details" aria-hidden="true" inert>
+    <div class="panel-top"><span>NODE DETAILS</span><button id="close-panel" aria-label="Close details">Close ×</button></div>
     <div id="details"></div>
   </aside>
-  <div id="empty" hidden><p id="graph-status" role="status"></p><button id="reset">ลองใหม่</button></div>
+  <div id="empty" hidden><p id="graph-status" role="status"></p><button id="reset">Retry</button></div>
   <p id="network-caption" role="status"></p>
-  <dialog id="instructions"><h2>สำรวจเครือข่าย A.N.T.</h2><p>สำรวจบุคคล สิ่งพิมพ์ และหัวข้อวิจัยจากข้อมูลที่นำเข้า</p><ul><li>วางเมาส์ขอบบน หรือกดปุ่มเมนู เพื่อค้นหาและกรองข้อมูล</li><li>วางเมาส์บน node เพื่อดูข้อมูลสั้น ๆ</li><li>คลิก node เพื่อเปิดรายละเอียดและหลักฐานด้านขวา</li><li>ลาก node เพื่อย้ายตำแหน่ง ลากพื้นหลังเพื่อเลื่อนกราฟ</li><li>เลื่อนล้อเมาส์เพื่อซูม</li><li>กด Tab เพื่อเลือก node และ Enter เพื่อเปิดรายละเอียด</li><li>กด Escape เพื่อปิดรายละเอียดหรือเมนู</li></ul><form method="dialog"><button>เข้าใจแล้ว</button></form></dialog>
-  <script src="collaboration.js?v=16"></script>
-  <script src="app.js?v=16"></script>
+  <dialog id="instructions"><h2>Network Explorer A.N.T.</h2><p>Explore people, publications, and research topics from imported data</p><ul><li>Hover over the top edge or open the menu to search and filter</li><li>Hover over a node for a quick preview</li><li>Select a node to open its details and evidence</li><li>Drag a node to move it, or drag the background to pan</li><li>Scroll to zoom</li><li>Press Tab to focus a node and Enter to open its details</li><li>Press Escape to close details or the menu</li></ul><form method="dialog"><button>Got it</button></form></dialog>
+  <script src="world-boundaries.js?v=1"></script>
+  <script src="globe.js?v=2"></script>
+  <script src="world-map.js?v=10"></script>
+  <script src="analytics.js?v=4"></script>
+  <script src="collaboration.js?v=22"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

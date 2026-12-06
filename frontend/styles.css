@@ -47,3 +47,99 @@ body{min-width:320px}button,input,select{border-radius:0}button:disabled{cursor:
 #empty{max-width:calc(100vw - 32px);width:440px;text-align:center}#empty p{margin-top:0}
 #directory{padding-top:120px}.directory-tools input{min-width:0}.directory-tools output{flex-shrink:0}
 @media(max-width:700px){#search-items{grid-template-columns:1fr}.nav-row .brand{font-size:20px}.controls label{display:flex;align-items:center;gap:6px}.controls input{flex-basis:100%;width:100%;min-width:0}.directory-tools{gap:10px;flex-wrap:wrap}.directory-tools input{width:100%;max-width:none}.directory-tools output{margin-left:0}.list-item{padding:18px}.list-actions{flex-wrap:wrap}#directory{padding-top:145px}.panel-open #network-caption{display:none}}
+#explorer-bar{display:flex;gap:14px;align-items:start}
+#explorer-layout{display:grid;gap:4px;flex:none;border-right:1px solid #ddd;padding-right:12px}
+#explorer-layout button{padding:3px 8px;font-size:12px;line-height:1.35;text-align:left;white-space:nowrap}
+#explorer-layout button[aria-pressed=true]{background:#222;color:white;border-color:#222}
+.explorer-scope{min-width:0;overflow-wrap:anywhere}
+#world-map{position:fixed;inset:0}
+.map-canvas,.map-records{min-width:0;min-height:0;border:1px solid #ccd9dc;background:#fff}
+.map-canvas{position:absolute;inset:0;overflow:hidden;background:#eaf1f3;border:0}
+#map-geography{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+[data-layout=globe] .map-canvas{
+ background:
+  radial-gradient(circle at 14% 37%,#487191 0 1px,transparent 2px),
+  radial-gradient(circle at 77% 16%,#37516c 0 1px,transparent 2px),
+  radial-gradient(circle at 68% 82%,#325475 0 1px,transparent 2px),
+  radial-gradient(ellipse at 50% 54%,#10223d,#060c1b 58%,#030610 90%);
+}
+[data-layout=globe] #explorer-bar,[data-layout=globe] .map-records,[data-layout=globe] #panel,[data-layout=globe] #globe-layers{
+ background:#0b1424f5;color:#e1eafa;border:1px solid #263957;border-radius:8px;
+}
+[data-layout=globe] #scope-summary,[data-layout=globe] .map-list-item small{color:#9fb1ce}
+[data-layout=globe] #breadcrumbs a,[data-layout=globe] .source-link{color:#99dbff}
+[data-layout=globe] #explorer-layout{border-color:#263957}
+[data-layout=globe] #explorer-layout button,[data-layout=globe] #world-map button,[data-layout=globe] #panel button{background:#121e31;color:#e1eafa;border-color:#2b405f;border-radius:4px}
+[data-layout=globe] #explorer-layout button[aria-pressed=true],[data-layout=globe] #world-map button:hover,[data-layout=globe] #panel button:hover{background:#15364a;border-color:#50c6ea}
+[data-layout=globe] #panel .notice{background:#121e31;color:#b4c6e0}
+[data-layout=globe] #panel dt,[data-layout=globe] #panel .eyebrow{color:#a9bbd7}
+[data-layout=globe] #network-caption{background:#0b1424e8;color:#adbed8;border-radius:4px}
+#globe-layers{position:absolute;left:20px;bottom:90px;max-width:220px;padding:7px 10px;margin:0;font-size:12px}
+#globe-layers legend{padding:0 4px;color:#a9bddb;font-weight:bold}
+#globe-layers label{display:flex;align-items:center;gap:6px}
+#globe-layers input{accent-color:#55d2ed}
+#globe-layer-status{display:block;color:#abbcd7;line-height:1.25}
+.globe-key{width:9px;height:9px;border-radius:50%;background:#f69a45}
+.arcs-key{background:#4ddcff}
+#globe-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#globe-canvas.is-rotating{cursor:grabbing}
+#globe-canvas:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+#map-geography.is-panning,#map-geography.is-panning *{cursor:grabbing}
+#map-geography:focus-visible{outline:2px solid #222;outline-offset:-3px}
+.map-country{fill:#d3dfe0;stroke:#fff;stroke-width:0.7;vector-effect:non-scaling-stroke}
+.map-partner{fill:#378779;cursor:pointer}
+.map-partner:hover,.map-partner:focus-visible,.map-selected{fill:#17594f;stroke:#fff;stroke-width:2;outline:none}
+.map-institution-pin{r:var(--pin-radius);fill:#c36b16;stroke:white;stroke-width:1.5;vector-effect:non-scaling-stroke;cursor:pointer}
+.map-institution-pin:hover,.map-institution-pin:focus-visible{fill:#8c3d00;stroke:#222;outline:none}
+.map-institution-selected{pointer-events:none}
+#map-show-all{align-self:start;margin-bottom:8px;padding:4px 8px}
+.map-tools{position:absolute;bottom:42px;left:20px;right:8px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
+.map-tools button{font-size:13px;padding:4px 8px;pointer-events:auto}
+#map-back-world{background:#17594f;color:#fff;border-color:#17594f}
+#map-back-world:hover{background:#10483f}
+.map-tools button:disabled{cursor:default}
+.map-records{position:absolute;top:var(--map-top,160px);right:24px;bottom:42px;width:min(300px,32vw);display:flex;flex-direction:column;padding:12px;background:#fffffff5}
+.map-records h2{margin:0 0 8px;font-size:16px}
+#map-list{overflow:auto;overscroll-behavior:contain}
+.map-list-item{display:block;width:100%;text-align:left;overflow-wrap:anywhere;margin:0 0 4px;padding:6px 8px;border-color:#d5dfe1}
+.map-list-item small{display:block;color:#4e635f}
+#analytics{position:fixed;inset:var(--map-top,190px) 24px 16px;overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid #ccd9dc;padding:18px}
+#analytics-title{margin:0;font-size:clamp(20px,3vw,30px);line-height:1.2}
+#analytics-note{margin:8px 0 16px;color:#465953}
+#analytics-content{overflow:auto}
+.topic-treemap{position:relative;height:clamp(320px,56dvh,640px);background:#fff}
+.topic-tile{position:absolute;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:2px;background:#17594f;color:#fff;border:2px solid #fff;overflow:hidden;text-align:left;padding:8px;font-size:clamp(11px,1.3vw,16px);line-height:1.25}
+.topic-tile:nth-child(3n+2){background:#23695e}
+.topic-tile:nth-child(3n){background:#2d7065}
+.topic-tile:hover,.topic-tile:focus-visible{background:#103f37;z-index:1}
+.topic-tile strong{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.topic-tile.small-tile{padding:3px}
+.collaboration-heatmap{border-collapse:separate;border-spacing:3px;min-width:max-content;font-size:13px}
+.collaboration-heatmap th{font-weight:600;padding:6px 8px;text-align:center}
+.collaboration-heatmap th:first-child{position:sticky;left:0;background:#fff;text-align:left;max-width:240px;z-index:1}
+.collaboration-heatmap td{min-width:48px;height:34px;text-align:center;background:#f2f5f4;color:#52615c}
+.collaboration-heatmap button{display:block;width:100%;height:34px;min-width:48px;border:0;padding:2px;color:#102c23;background:color-mix(in srgb,#46a98f calc(14% * var(--heat)),#f2f5f4);font-weight:700}
+.collaboration-heatmap button:hover{box-shadow:inset 0 0 0 2px #17594f}
+.collaboration-heatmap .heatmap-country{height:auto;min-height:34px;text-align:left;background:#fff;text-decoration:underline}
+#analytics-works{margin-top:18px;border-top:1px solid #ccd9dc}
+#analytics-works h2{font-size:17px}
+.timeline-bars{display:flex;gap:5px;overflow:auto;padding:4px 4px 8px}
+.timeline-bar{position:relative;isolation:isolate;display:grid;grid-template-rows:1fr auto;align-items:end;min-width:58px;height:220px;border-color:#d3ded9;padding:8px 4px;background:#edf4f1;color:#183e32}
+.timeline-bar::before{content:"";position:absolute;z-index:-1;inset:auto 5px 32px;height:calc(var(--bar) * .78);background:#a6d7c9}
+.timeline-bar span{font-size:12px}
+.partner-ranking{margin:0;padding-left:32px}
+.partner-ranking li{padding-left:4px;margin-bottom:5px}
+.ranking-bar{position:relative;isolation:isolate;display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;overflow-wrap:anywhere;background:#eef5f2;border-color:#d3ded9;color:#183e32}
+.ranking-bar::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 0;width:var(--bar);background:#a6d7c9}
+.ranking-bar:hover::before,.timeline-bar:hover::before{background:#83c8b5}
+@media(max-width:700px){
+ #explorer-bar{display:grid;gap:8px}
+ #explorer-layout{display:flex;flex-wrap:wrap;border-right:0;border-bottom:1px solid #ddd;padding:0 0 6px}
+ .map-records{top:auto;right:8px;left:8px;bottom:80px;width:auto;max-height:24dvh}
+ .map-tools{left:8px}
+ #globe-layers{left:8px;bottom:80px}
+ [data-layout=globe] .map-records{bottom:190px;max-height:19dvh}
+ #analytics{left:8px;right:8px;bottom:8px;padding:12px}
+ .collaboration-heatmap th:first-child{max-width:135px}
+ .map-layout #network-caption{left:8px;bottom:3px;max-width:calc(100vw - 16px);line-height:1.25}
+}
